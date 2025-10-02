@@ -1,0 +1,1137 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SPY CODE: BUTTERFLY</title>
+    <style>
+      　
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+          
+            
+        }
+
+        html, body {
+            margin: 0;
+            padding: 0;
+            width: 100vw;
+            min-height: 100vh;
+            overflow-x: hidden !important;   /* 横スクロールバーは消す */
+            overflow-y: auto !important;     /* 縦スクロールは有効にする */
+            box-sizing: border-box;
+        }
+
+        body {
+            background: #000;
+            color: #0f0;
+            font-family: 'Courier New', monospace;
+            cursor: crosshair;
+          　
+          
+        }
+
+        .scanline {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(
+                transparent 0%,
+                rgba(0, 255, 0, 0.05) 50%,
+                transparent 100%
+            );
+            background-size: 100% 4px;
+            animation: scan 8s linear infinite;
+            pointer-events: none;
+            z-index: 1000;
+        }
+
+        @keyframes scan {
+            0% { background-position: 0 0; }
+            100% { background-position: 0 100%; }
+        }
+
+        @keyframes glitch {
+            0% { transform: translate(0); filter: hue-rotate(0deg); }
+            20% { transform: translate(-5px, 5px); filter: hue-rotate(90deg); }
+            40% { transform: translate(5px, -5px); filter: hue-rotate(180deg); }
+            60% { transform: translate(-5px, -5px); filter: hue-rotate(270deg); }
+            80% { transform: translate(5px, 5px); filter: hue-rotate(360deg); }
+            100% { transform: translate(0); filter: hue-rotate(0deg); }
+        }
+
+        .glitch-effect {
+            animation: glitch 0.3s;
+        }
+
+        @keyframes redFlash {
+            0%, 100% { background: #000; }
+            50% { background: #300; }
+        }
+
+        .red-flash {
+            animation: redFlash 0.2s 3;
+        }
+
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-10px); }
+            75% { transform: translateX(10px); }
+        }
+
+        .shake {
+            animation: shake 0.3s;
+        }
+
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+            padding: 40px 20px;
+            position: relative;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 40px;
+            animation: flicker 3s infinite;
+        }
+
+        @keyframes flicker {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.8; }
+            75% { opacity: 0.9; }
+        }
+
+        .ascii-art {
+            font-size: 4px;
+            line-height: 4px;
+            letter-spacing: 0;
+            white-space: pre;
+            text-align: center;
+            color: #0a0;
+            text-shadow: 0 0 5px #0f0;
+            margin: 20px 0;
+            overflow-x: auto;
+        }
+
+        .title {
+            font-size: 32px;
+            letter-spacing: 8px;
+            margin: 30px 0;
+            text-shadow: 0 0 10px #0f0;
+        }
+
+        .subtitle {
+            font-size: 14px;
+            letter-spacing: 4px;
+            opacity: 0.7;
+            margin-top: 10px;
+        }
+
+        .message {
+            border: 2px solid #0f0;
+            padding: 30px;
+            margin: 30px 0;
+            background: rgba(0, 255, 0, 0.05);
+            box-shadow: 0 0 20px rgba(0, 255, 0, 0.3);
+        }
+
+        .message p {
+            margin: 15px 0;
+            line-height: 1.6;
+        }
+
+        .cipher {
+            background: #001a00;
+            padding: 20px;
+            margin: 20px 0;
+            border-left: 3px solid #0f0;
+            font-size: 14px;
+            word-break: break-all;
+        }
+
+        .input-section {
+            margin: 40px 0;
+        }
+
+        input[type="text"] {
+            width: 100%;
+            background: #000;
+            border: 2px solid #0f0;
+            color: #0f0;
+            padding: 15px;
+            font-family: 'Courier New', monospace;
+            font-size: 16px;
+            outline: none;
+            box-shadow: 0 0 10px rgba(0, 255, 0, 0.2);
+        }
+      
+
+        input[type="text"]:focus {
+            box-shadow: 0 0 20px rgba(0, 255, 0, 0.5);
+        }
+
+        button {
+            background: transparent;
+            border: 2px solid #0f0;
+            color: #0f0;
+            padding: 15px 40px;
+            font-family: 'Courier New', monospace;
+            font-size: 16px;
+            cursor: pointer;
+            margin-top: 10px;
+            transition: all 0.3s;
+        }
+
+        button:hover {
+            background: #0f0;
+            color: #000;
+            box-shadow: 0 0 20px #0f0;
+        }
+
+        .hidden {
+            display: none;
+        }
+
+        .coordinates {
+            color: #0a0;
+            font-size: 12px;
+            opacity: 0.7;
+        }
+
+        .pulse {
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.5; }
+        }
+
+        .timer {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            font-size: 12px;
+            color: #0a0;
+            z-index: 100;
+        }
+
+        .clue {
+            margin: 20px 0;
+            padding: 15px;
+            border: 1px solid #0a0;
+            background: rgba(0, 100, 0, 0.1);
+        }
+
+        .response {
+            margin-top: 20px;
+            padding: 15px;
+            border: 2px solid #0f0;
+            animation: fadeIn 0.5s;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        .progress-bar {
+            width: 100%;
+            height: 4px;
+            background: #001a00;
+            margin: 20px 0;
+            position: relative;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: #0f0;
+            width: 0%;
+            transition: width 0.5s;
+            box-shadow: 0 0 10px #0f0;
+        }
+
+        .locked {
+            opacity: 0.3;
+            pointer-events: none;
+        }
+
+        .unlocked {
+            animation: unlock 0.5s;
+        }
+
+        @keyframes unlock {
+            0% { opacity: 0; transform: translateY(20px); }
+            100% { opacity: 1; transform: translateY(0); }
+        }
+
+        .final-message {
+            text-align: center;
+            padding: 40px;
+            border: 3px solid #0f0;
+            background: rgba(0, 255, 0, 0.1);
+            margin: 40px 0;
+            animation: glow 2s infinite;
+        }
+
+        @keyframes glow {
+            0%, 100% { box-shadow: 0 0 20px rgba(0, 255, 0, 0.3); }
+            50% { box-shadow: 0 0 40px rgba(0, 255, 0, 0.6); }
+        }
+
+        .gate-status {
+            display: flex;
+            justify-content: space-around;
+            margin: 30px 0;
+            padding: 20px;
+            background: rgba(0, 255, 0, 0.05);
+            flex-wrap: wrap;
+        }
+        body::-webkit-scrollbar {
+    width: 0;      /* 横スクロールバーの幅を0に */
+    height: 0;     /* 縦スクロールバーも0にしたい場合 */
+}
+
+        .gate {
+            text-align: center;
+            padding: 10px;
+            min-width: 80px;
+        }
+
+        .gate-icon {
+            font-size: 24px;
+            margin-bottom: 10px;
+        }
+
+        .canvas {
+            border: 2px solid #0f0;
+            margin: 20px 0;
+            box-shadow: 0 0 20px rgba(0, 255, 0, 0.3);
+          　
+        }
+
+        .butterfly-container {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 999;
+        }
+
+        @keyframes butterflyFly {
+            0% { transform: translate(0, 0) rotate(0deg); }
+            25% { transform: translate(50px, -30px) rotate(10deg); }
+            50% { transform: translate(100px, 0) rotate(-10deg); }
+            75% { transform: translate(50px, 30px) rotate(10deg); }
+            100% { transform: translate(0, 0) rotate(0deg); }
+        }
+
+        .butterfly {
+            position: absolute;
+            font-size: 24px;
+            animation: butterflyFly 4s infinite ease-in-out;
+            opacity: 0.7;
+        }
+
+        .pixel-inspector {
+            font-size: 11px;
+            padding: 10px;
+            background: rgba(0, 255, 0, 0.1);
+            border: 1px solid #0f0;
+            margin: 10px 0;
+        }
+
+        .error-response {
+            border-color: #f00 !important;
+            color: #f00;
+            background: rgba(255, 0, 0, 0.1);
+        }
+
+        .success-response {
+            border-color: #0f0 !important;
+            color: #0f0;
+        }
+
+        .layer-badge {
+            display: inline-block;
+            padding: 5px 15px;
+            border: 1px solid #0f0;
+            margin: 10px 0;
+            font-size: 12px;
+            background: rgba(0, 255, 0, 0.1);
+          
+        }
+    </style>
+</head>
+<body>
+    <div class="scanline"></div>
+    <div class="butterfly-container" id="butterflyContainer"></div>
+    
+    <div class="timer">
+        <div class="pulse">CONNECTED</div>
+        <div id="timestamp"></div>
+        <div style="margin-top: 10px; font-size: 10px;">GATES: <span id="gateCounter">0/10</span></div>
+        <div style="margin-top: 5px; font-size: 10px;">LAYER: <span id="layerIndicator">1</span></div>
+    </div>
+
+    <div class="container">
+        <div class="header">
+            <div class="ascii-art">........................................................................................................................
+........................................................................................................................
+........................................................................................................................
+..........,?SS###@@@#?,.........................................................................:%#####S%S#SSS,.........
+........S###%?*+;:;+%#####@%:.............................................................:?#S#####%*;++*?S@@@#%;.......
+.......##@#*:::::,,::;;;*?%S##@@+.....................................................,#S@#S%????*****+++**%#@@##.......
+.......;SS#?+++;;;;;;;;;;+**?%SSS@@%...............................................+####S%%???***+++++++++*%###%?.......
+........S##%;:::::::::;;++****???%%%%S*.........................................:%*%S%????%??**++;;;;;;+++*?S@@#........
+.........%S#%+;;;;+****++;;;+++*?%??%#@@%.....................................S@@@SSS%??**+******+++++;++**?%S#S...........
+...........;#S?+;:;;;;;;;:;+++*%?**?%%%%SS##%.............................S####SSS%?***?**++*******??*+;+?#?............
+.............?S%**+;:::::::;;;?+;;++*?%%%SS##S;.....................;#@##SS%%%?***??%%*****+++++++**%%#?..............
+.............?#?+;:::::::::;;;+%?***++*?%%%SS##S;.....................;#@##SS%%%?***??%%*****+++++++**%%#?..............
+.............*%;;::::::::::;;;+;+%??%*?*?%%%SSS##%...................##@##S%%%????%?S%??***?*?****+;;;+*%;..............
+..............+*+;;+;::;+;:,,,:;;+?%????%??%%%SS###,...............;#@###SS%??%?%%SS??**+;++++*???*??;+%:...............
+..............;++?++++;;;;;;;;;++++*S???%%%%%%%S##@#*.............%@@##SSS%%?S%%%S%%%%????*****??%%%S%??,...............
+..............##?**++::;,::,:::;;;++++?S%?%?S%SSS####?...........S@@@#SSSS#SSS#S???***++++++*******%%%S#?...............
+.............,#*++;;;::::,,,,,::::;:;++**%SSSSSSSSS###?........,#@@##SSSSS###%?*?***++++++;+++***?******S...............
+..............:%+++++;::::::::;;;++++**???%%S#%SSSSS##@S......:@@@####S#S#SSS%%?%??????*******++*???%?%S................
+..............+%?*++;+;;:;+++;;;;;;;;:;;++*+*??%###S###@#:%S@*@@@@##@@#%???????********?*+++*?*?*??%SSS@................
+..............*SS*++++;;;::;;;;;;;+;;;;+++++**???%%#@@@@@@@@@@@@@@@#S%?????%????**************???%?%%%S#................
+...............,%%*+*?*+;;:::::::::;++++++++**??%%S###@@@@@@@@@@#@@##SSS%%%????******+********???%??*%%.................
+................,%%??*++;;:::::,,,:::::::;;++*??%%SSS#@@@@@@@@@@@@#SS%%%%??********++++++++*???%%%S##:..................
+..................,::;;;;;++;;;++*****++;;::::;;;+*++S###@@%@@@#@S??%??**+++***?%%?*?????++++;:,,.......................
+....................,,,,,::+*+;++**;::::;::;;;;**++++*?S@@@@@@@S%?????%??*?***++*++*???**+*??,..........................
+......................,:+;;+**+::::::::::,:;:::::::::*?#@@@@@@@#S?*+*+++++++;;;;+;;;;+;;+??**+**,.......................
+.....................;:+%%+:::,,:::,,,::;*::,,,,:,,+*?+S#@@@@@##%****:+++;;;;+;+;;::;;;;;;;;+*%?+*;.....................
+...................;+%+;:::::::::::;::::;:,,,:,,,:+;??%%@@@@@@%SS*;**++;:++;::;:;;;;;:::;++;;;;;+???:...................
+..................S*:::,::;:::::;:::::::,,::,,,;++:*?%%%#%@@@#??%S+;+*;+;:::++::::::;;;;:;;+*+;;;;;;?*..................
+.................#;:,,::;:::;::,,,,,:,,:;:,,:+::;:+?%%?%S####%?%?%S;:;*::;+::::*+::::::::;;;;++**;;::S%.................
+................@+::;;;:::,,,,,,,,,,:+:::;;;:::;:;?%%????+;;*????%%?:::;:::;:;;::+*;:;::;;;;;;;;;+*;;?@.................
+................:S%+;:::,,,:::,:::++::+:::;::;+;;??%%%??+,,:,*?%%%%S?::;;::::;:::;;:?*::::;;;;;;:;+*%#..................
+.................:%:,:::,,::::::*;:;:;;:;;;;;;;;+%%%%??+....,,+?%%%%%?:::;::::;:::::::;?*::::**;:::?S..................
+.................?*:::::::::::*+++;;;;;;;;;;;+++%%S%%*:......,,;?%%%%%*:::;::::;:::::::;?*::::**;:::?S..................
+.................:@%+;::::::+**+++;;;++;+;;;+;;?%S%%+..........,,*%%%SS+:::;::::::::;::::*?*::;*?;+%%,..................
+..................,+?;::::++**++++;+++;+;;;+;;?%S%?,............,,;%%%SS+::;::::::::;;;:::+?*+:;*??*....................
+...................,?;;:*??**++++;++++++;;+;+%SSS%...............,,:%%SSS*:::::::::::;;+:::;??%+;%@.....................
+...................,+#%;+%***+++;++*++++++++%#SS%..................,,%%SSS%:::::::::;:;++::;;*?*?SS.....................
+....................,;:%?+***++;+*++++++**+%@#S%......................?%S##+;:;::::::::+*+;;:;+?+.......................
+....................,,,?*++?*;;+**+++++*?+*##@S,.......................?##@%:::;::::::;;*?++;;+S........................
+......................,*@???*;;++++*+++*+*S@@*..........................*#@@%;:;;;:::::;;?++**#*........................
+........................,,,%?+++**+::;++#@@%...............................;@#%;;;;;;:::;?**:...........................
+..........................,,?@S?+;?%+*#@#....................................,#@#**?++++?S@,............................
+................................,,.,+:..........................................,;?+,...................................
+........................................................................................................................
+........................................................................................................................</div>
+            <div class="title">SPY CODE: BUTTERFLY</div>
+            <div class="subtitle">METAMORPHOSIS PROTOCOL</div>
+        </div>
+
+        <div class="layer-badge">◬ LAYER 1: FOUNDATION ◬</div>
+
+        <div class="gate-status">
+            <div class="gate">
+                <div class="gate-icon" id="gate1">⬚</div>
+                <div style="font-size: 11px;">GATE I</div>
+                <div style="font-size: 9px; opacity: 0.6;">Base64</div>
+            </div>
+            <div class="gate">
+                <div class="gate-icon" id="gate2">⬚</div>
+                <div style="font-size: 11px;">GATE II</div>
+                <div style="font-size: 9px; opacity: 0.6;">π Cipher</div>
+            </div>
+            <div class="gate">
+                <div class="gate-icon" id="gate3">⬚</div>
+                <div style="font-size: 11px;">GATE III</div>
+                <div style="font-size: 9px; opacity: 0.6;">Fibonacci</div>
+            </div>
+            <div class="gate">
+                <div class="gate-icon" id="gate4">⬚</div>
+                <div style="font-size: 11px;">GATE IV</div>
+                <div style="font-size: 9px; opacity: 0.6;">Caesar</div>
+            </div>
+            <div class="gate">
+                <div class="gate-icon" id="gate5">⬚</div>
+                <div style="font-size: 11px;">GATE V</div>
+                <div style="font-size: 9px; opacity: 0.6;">Vigenère</div>
+            </div>
+            <div class="gate">
+                <div class="gate-icon" id="gate6">⬚</div>
+                <div style="font-size: 11px;">GATE VI</div>
+                <div style="font-size: 9px; opacity: 0.6;">Binary</div>
+            </div>
+            <div class="gate">
+                <div class="gate-icon" id="gate7">⬚</div>
+                <div style="font-size: 11px;">GATE VII</div>
+                <div style="font-size: 9px; opacity: 0.6;">RSA</div>
+            </div>
+            <div class="gate">
+                <div class="gate-icon" id="gate8">⬚</div>
+                <div style="font-size: 11px;">GATE VIII</div>
+                <div style="font-size: 9px; opacity: 0.6;">Stega</div>
+            </div>
+            <div class="gate">
+                <div class="gate-icon" id="gate9">⬚</div>
+                <div style="font-size: 11px;">GATE IX</div>
+                <div style="font-size: 9px; opacity: 0.6;">Audio</div>
+            </div>
+            <div class="gate">
+                <div class="gate-icon" id="gate10">⬚</div>
+                <div style="font-size: 11px;">GATE X</div>
+                <div style="font-size: 9px; opacity: 0.6;">Final</div>
+            </div>
+        </div>
+
+        <div class="progress-bar">
+            <div class="progress-fill" id="progressBar"></div>
+        </div>
+
+        <div class="message">
+            <p class="coordinates">[COORDINATES: ENCRYPTED] [TIMESTAMP: CLASSIFIED]</p>
+            <p>The butterfly effect begins with a single flutter.</p>
+            <p>Ten gates stand between ignorance and enlightenment. Each metamorphosis reveals deeper truth.</p>
+            
+            <div class="cipher">
+                <p>GATE I - THE COCOON:</p>
+                <p>VGhlIGJ1dHRlcmZseSBiZWdpbnMgYXMgYSBjYXRlcnBpbGxhci4gVGhlIGFuc3dlcjogQlVUVEVSRkxZ</p>
+            </div>
+
+            <div class="clue">
+                <p>Ancient encoding, modern secrets. The foundation of web communication.</p>
+                <p>Decode to reveal the truth. The answer lies within the message itself.</p>
+            </div>
+        </div>
+
+        <div class="input-section" id="inputSection">
+            <input type="text" id="answerInput" placeholder="ENTER YOUR ANSWER..." autocomplete="off">
+            <button onclick="checkAnswer()">SUBMIT</button>
+            <div id="response" class="response hidden"></div>
+        </div>
+
+        <div id="gate2Section" class="message locked">
+            <p class="pulse">GATE II [LOCKED]</p>
+            <p>Complete Gate I to proceed...</p>
+        </div>
+
+        <div id="gate3Section" class="message locked">
+            <p class="pulse">GATE III [LOCKED]</p>
+            <p>The spiral of nature awaits...</p>
+        </div>
+
+        <div id="gate4Section" class="message locked">
+            <p class="pulse">GATE IV [LOCKED]</p>
+            <p>Caesar's legacy endures...</p>
+        </div>
+
+        <div id="gate5Section" class="message locked">
+            <p class="pulse">GATE V [LOCKED]</p>
+            <p>The polyalphabetic cipher...</p>
+        </div>
+
+        <div id="gate6Section" class="message locked">
+            <p class="pulse">GATE VI [LOCKED]</p>
+            <p>Machine language speaks...</p>
+        </div>
+
+        <div id="gate7Section" class="message locked">
+            <p class="pulse">GATE VII [LOCKED]</p>
+            <p>Prime numbers unlock...</p>
+        </div>
+
+        <div id="gate8Section" class="message locked">
+            <p class="pulse">GATE VIII [LOCKED]</p>
+            <p>Hidden in plain sight...</p>
+        </div>
+
+        <div id="gate9Section" class="message locked">
+            <p class="pulse">GATE IX [LOCKED]</p>
+            <p>Listen to the silence...</p>
+        </div>
+
+        <div id="gate10Section" class="message locked">
+            <p class="pulse">GATE X [LOCKED]</p>
+            <p>The final metamorphosis...</p>
+        </div>
+
+        <div id="finalSection" class="hidden">
+            <div class="final-message">
+                <h2 style="font-size: 28px; letter-spacing: 6px; margin-bottom: 20px;">🦋 METAMORPHOSIS COMPLETE 🦋</h2>
+                <p style="font-size: 16px; line-height: 1.8;">
+                    You have emerged from the chrysalis of ignorance.<br>
+                    The butterfly effect: small discoveries lead to profound understanding.<br><br>
+                    <span style="font-size: 20px; color: #0f0;">◬ YOU ARE NOW AMONG THE ENLIGHTENED ◬</span>
+                </p>
+                <div style="margin-top: 30px; padding: 20px; background: rgba(0, 255, 0, 0.1); border: 1px solid #0f0;">
+                    <p style="font-size: 14px; line-height: 1.8;">
+                        LAYER 2 COORDINATES UNLOCKED:<br>
+                        Latitude: 40.7128° N<br>
+                        Longitude: 74.0060° W<br>
+                        Depth: ████ meters below<br><br>
+                        
+                        ENCRYPTED URL FRAGMENT:<br>
+                        <span style="font-size: 12px; word-break: break-all;">
+                        aHR0cHM6Ly9bTEFZRVIyXS9idXR0ZXJmbHkvW0dBVEUxMC1BTlNXRVJd
+                        </span>
+                    </p>
+                </div>
+                <canvas id="butterflyCanvas" width="600" height="400" style="margin-top: 30px;"></canvas>
+                <div style="margin-top: 30px; font-size: 11px; opacity: 0.5;">
+                    <p>The next metamorphosis awaits in LAYER 2...</p>
+                    <p>But that is a journey for another time.</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="message">
+            <p class="pulse">THE BUTTERFLY AWAITS YOUR TRANSFORMATION</p>
+            <p style="font-size: 12px; opacity: 0.6; margin-top: 20px;">
+                "From chaos emerges order."<br>
+                "From the cocoon emerges beauty."<br>
+                "From ignorance emerges wisdom."
+            </p>
+        </div>
+    </div>
+
+    <script>
+        let currentGate = 0;
+        let failureCount = 0;
+        let audioContext = null;
+
+        const gateAnswers = {
+            0: ['butterfly'],
+            1: ['3.14159265', 'pi'],
+            2: ['fibonacci'],
+            3: ['prosperity'],
+            4: ['pinecone', 'spiral'],
+            5: ['thepathisinthecode-97'],
+            6: ['key'],
+            7: ['morpho'],
+            8: ['butterfly'],  // Audio spectrogram
+            9: ['seekthebutterfly', 'metamorphosis']
+        };
+
+        function updateTimestamp() {
+            const now = new Date();
+            const timestamp = now.toISOString().replace('T', ' ').split('.')[0];
+            document.getElementById('timestamp').textContent = timestamp + ' UTC';
+        }
+
+        updateTimestamp();
+        setInterval(updateTimestamp, 1000);
+
+        function updateProgress() {
+            const progress = (currentGate / 10) * 100;
+            document.getElementById('progressBar').style.width = progress + '%';
+            document.getElementById('gateCounter').textContent = currentGate + '/10';
+            
+            if (currentGate >= 4) {
+                document.getElementById('layerIndicator').textContent = '2';
+            }
+            if (currentGate >= 7) {
+                document.getElementById('layerIndicator').textContent = '3';
+            }
+        }
+
+        function moveInputToCurrentGate() {
+            const inputSection = document.getElementById('inputSection');
+            const currentGateSection = document.getElementById('gate' + (currentGate + 1) + 'Section');
+            
+            if (currentGateSection && currentGate < 10) {
+                // Clear response when moving
+                document.getElementById('response').classList.add('hidden');
+                document.getElementById('answerInput').value = '';
+                
+                // Move input section after current gate
+                currentGateSection.parentNode.insertBefore(inputSection, currentGateSection.nextSibling);
+                
+                // Scroll to the top of the current gate section
+                setTimeout(() => {
+                    const rect = currentGateSection.getBoundingClientRect();
+                    const scrollTop = window.scrollY + rect.top - 100; // 100px offset from top
+                    
+                    window.scrollTo({ top: scrollTop, behavior: 'smooth' });
+                }, 100);
+            } else if (currentGate >= 10) {
+                // Hide input section when all gates completed
+                inputSection.style.display = 'none';
+            }
+        }
+
+        function unlockGate(gateNumber) {
+            const gateIcon = document.getElementById('gate' + gateNumber);
+            gateIcon.textContent = '🦋';
+            gateIcon.style.fontSize = '20px';
+            createButterfly();
+        }
+
+        function createButterfly() {
+            const container = document.getElementById('butterflyContainer');
+            const butterfly = document.createElement('div');
+            butterfly.className = 'butterfly';
+            butterfly.textContent = '🦋';
+            butterfly.style.left = Math.random() * window.innerWidth + 'px';
+            butterfly.style.top = Math.random() * window.innerHeight + 'px';
+            butterfly.style.animationDuration = (2 + Math.random() * 3) + 's';
+            container.appendChild(butterfly);
+            
+            setTimeout(() => butterfly.remove(), 8000);
+        }
+
+        function playSuccessSound() {
+            if (!audioContext) audioContext = new (window.AudioContext || window.webkitAudioContext)();
+            
+            const oscillator = audioContext.createOscillator();
+            const gainNode = audioContext.createGain();
+            
+            oscillator.connect(gainNode);
+            gainNode.connect(audioContext.destination);
+            
+            oscillator.frequency.value = 523.25;
+            gainNode.gain.setValueAtTime(0.3, audioContext.currentTime);
+            gainNode.gain.exponentialRampToValueAtTime(0.01, audioContext.currentTime + 0.5);
+            
+            oscillator.start(audioContext.currentTime);
+            oscillator.stop(audioContext.currentTime + 0.5);
+        }
+
+        function playErrorSound() {
+            if (!audioContext) audioContext = new (window.AudioContext || window.webkitAudioContext)();
+            
+            const oscillator = audioContext.createOscillator();
+            const gainNode = audioContext.createGain();
+            
+            oscillator.connect(gainNode);
+            gainNode.connect(audioContext.destination);
+            
+            oscillator.type = 'sawtooth';
+            oscillator.frequency.value = 100;
+            gainNode.gain.setValueAtTime(0.3, audioContext.currentTime);
+            gainNode.gain.exponentialRampToValueAtTime(0.01, audioContext.currentTime + 0.2);
+            
+            oscillator.start(audioContext.currentTime);
+            oscillator.stop(audioContext.currentTime + 0.2);
+        }
+
+        function glitchEffect() {
+            document.body.classList.add('glitch-effect');
+            setTimeout(() => document.body.classList.remove('glitch-effect'), 300);
+        }
+
+        function redFlash() {
+            document.body.classList.add('red-flash');
+            setTimeout(() => document.body.classList.remove('red-flash'), 600);
+        }
+
+        function shakeInput() {
+            const input = document.getElementById('answerInput');
+            input.classList.add('shake');
+            setTimeout(() => input.classList.remove('shake'), 300);
+        }
+
+        function generateSteganographyCanvas() {
+            const canvas = document.createElement('canvas');
+            canvas.width = 300;
+            canvas.height = 200;
+            canvas.style.border = '2px solid #0f0';
+            canvas.style.margin = '20px 0';
+            const ctx = canvas.getContext('2d');
+            
+            // Create QR-like pattern with hidden message "MORPHO" in LSB
+            const message = 'MORPHO';
+            let messageIndex = 0;
+            
+            for (let y = 0; y < canvas.height; y++) {
+                for (let x = 0; x < canvas.width; x++) {
+                    const brightness = Math.random() > 0.5 ? 200 : 50;
+                    let r = brightness, g = brightness, b = brightness;
+                    
+                    // Hide message in LSB
+                    if (messageIndex < message.length * 8) {
+                        const charCode = message.charCodeAt(Math.floor(messageIndex / 8));
+                        const bit = (charCode >> (7 - (messageIndex % 8))) & 1;
+                        r = (r & 0xFE) | bit;
+                        messageIndex++;
+                    }
+                    
+                    ctx.fillStyle = `rgb(${r}, ${g}, ${b})`;
+                    ctx.fillRect(x, y, 1, 1);
+                }
+            }
+            
+            return canvas;
+        }
+
+        function drawButterflyFractal() {
+            const canvas = document.getElementById('butterflyCanvas');
+            if (!canvas) return;
+            
+            const ctx = canvas.getContext('2d');
+            ctx.fillStyle = '#000';
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+            
+            const centerX = canvas.width / 2;
+            const centerY = canvas.height / 2;
+            
+            // Butterfly curve parametric equation
+            for (let t = 0; t < 24 * Math.PI; t += 0.01) {
+                const scale = 50;
+                const x = Math.sin(t) * (Math.exp(Math.cos(t)) - 2 * Math.cos(4 * t) - Math.pow(Math.sin(t / 12), 5));
+                const y = Math.cos(t) * (Math.exp(Math.cos(t)) - 2 * Math.cos(4 * t) - Math.pow(Math.sin(t / 12), 5));
+                
+                const px = centerX + x * scale;
+                const py = centerY - y * scale;
+                
+                const hue = (t * 10) % 360;
+                ctx.fillStyle = `hsl(${hue}, 100%, 50%)`;
+                ctx.fillRect(px, py, 2, 2);
+            }
+        }
+
+        function checkAnswer() {
+            const input = document.getElementById('answerInput').value.toLowerCase().trim();
+            const responseDiv = document.getElementById('response');
+            
+            responseDiv.classList.remove('hidden', 'error-response', 'success-response');
+            
+            const correctAnswers = gateAnswers[currentGate] || [];
+            const isCorrect = correctAnswers.some(answer => input.includes(answer));
+            
+            if (input === '') {
+                responseDiv.classList.add('error-response');
+                responseDiv.innerHTML = `<p>► EMPTY INPUT - THE VOID ANSWERS NOT</p>`;
+                shakeInput();
+                return;
+            }
+            
+            if (!isCorrect) {
+                failureCount++;
+                playErrorSound();
+                glitchEffect();
+                redFlash();
+                shakeInput();
+                
+                responseDiv.classList.add('error-response');
+                responseDiv.innerHTML = `
+                    <p>► ACCESS DENIED</p>
+                    <p style="margin-top: 10px;">The metamorphosis requires precision. Think deeper.</p>
+                    <p style="margin-top: 10px; font-size: 12px; opacity: 0.7;">
+                        Attempts: ${failureCount} | Current Gate: ${currentGate + 1}/10
+                    </p>
+                    ${failureCount >= 3 ? '<p style="margin-top: 10px; color: #fa0;">Hint: Review the clues carefully. Each word matters.</p>' : ''}
+                `;
+                document.getElementById('answerInput').value = '';
+                return;
+            }
+            
+            // Correct answer
+            failureCount = 0;
+            currentGate++;
+            playSuccessSound();
+            unlockGate(currentGate);
+            updateProgress();
+            moveInputToCurrentGate();
+            
+            responseDiv.classList.add('success-response');
+            
+            // Gate-specific responses
+            if (currentGate === 1) {
+                responseDiv.innerHTML = `
+                    <p style="color: #0f0;">► GATE I OPENED - THE COCOON BREAKS</p>
+                    <p style="margin-top: 15px;">The butterfly emerges. First transformation complete.</p>
+                `;
+                
+                document.getElementById('gate2Section').classList.remove('locked');
+                document.getElementById('gate2Section').classList.add('unlocked');
+                document.getElementById('gate2Section').innerHTML = `
+                    <p style="color: #0f0;">GATE II - THE LARVA [UNLOCKED]</p>
+                    <div class="cipher">
+                        <p>The circle's truth in digits unfold,<br>
+                        Infinite, transcendent, eternally told.<br>
+                        Archimedes knew its secret well,<br>
+                        Eight digits after the point will tell.</p>
+                    </div>
+                    <div class="clue">
+                        <p>π - The mathematician's constant. Circumference divided by diameter.</p>
+                        <p>Format: X.XXXXXXXX (eight decimal places required)</p>
+                    </div>
+                `;
+            }
+            else if (currentGate === 2) {
+                responseDiv.innerHTML = `
+                    <p style="color: #0f0;">► GATE II OPENED - MATHEMATICAL PRECISION</p>
+                    <p style="margin-top: 15px;">The universe speaks in numbers.</p>
+                `;
+                
+                document.getElementById('gate3Section').classList.remove('locked');
+                document.getElementById('gate3Section').classList.add('unlocked');
+                document.getElementById('gate3Section').innerHTML = `
+                    <p style="color: #0f0;">GATE III - THE SPIRAL [UNLOCKED]</p>
+                    <div class="cipher">
+                        <p>HEX MESSAGE:</p>
+                        <p>6e617475726573207061747465726e3a203020312031203220332035203820313320323120333420353520383920313434</p>
+                        <p style="margin-top: 15px;">Each number is the sum of the two preceding.<br>
+                        Found in shells, flowers, galaxies.<br>
+                        What sequence is this?</p>
+                    </div>
+                    <div class="clue">
+                        <p>First: Decode the hexadecimal message.</p>
+                        <p>Second: Recognize the pattern in the numbers.</p>
+                        <p>Third: Name the sequence.</p>
+                    </div>
+                `;
+            }
+            else if (currentGate === 3) {
+                responseDiv.innerHTML = `
+                    <p style="color: #0f0;">► GATE III OPENED - NATURE'S CODE</p>
+                    <p style="margin-top: 15px;">The golden spiral revealed. Layer 2 begins.</p>
+                `;
+                
+                const layer2Badge = document.createElement('div');
+                layer2Badge.className = 'layer-badge';
+                layer2Badge.innerHTML = '◬ LAYER 2: ADVANCED CRYPTOGRAPHY ◬';
+                layer2Badge.style.animation = 'fadeIn 1s';
+                document.querySelector('.container').insertBefore(layer2Badge, document.getElementById('gate4Section'));
+                
+                document.getElementById('gate4Section').classList.remove('locked');
+                document.getElementById('gate4Section').classList.add('unlocked');
+                document.getElementById('gate4Section').innerHTML = `
+                    <p style="color: #0f0;">GATE IV - CAESAR'S LEGACY [UNLOCKED]</p>
+                    <div class="cipher">
+                        <p>WKH VHFUHW IS KLGGHQ LQ WKH VKLIWV RI WLPH<br>
+                        FDHVDU'V OHJDFLHV UHPDLQ LQ WKH URWDWLRQ<br>
+                        ILQG WKH NHBB: SURVSHULWB</p>
+                    </div>
+                    <div class="clue">
+                        <p>Julius Caesar used this method. Each letter is shifted by a fixed number.</p>
+                        <p>The key is in the number of letters: "IULIUS" has 6, but try 3.</p>
+                        <p>Shift backwards to decode. The answer is the final word revealed.</p>
+                    </div>
+                `;
+            }
+            else if (currentGate === 4) {
+                responseDiv.innerHTML = `
+                    <p style="color: #0f0;">► GATE IV OPENED - ROTATION MASTERED</p>
+                    <p style="margin-top: 15px;">Caesar's cipher yields to persistence.</p>
+                `;
+                
+                document.getElementById('gate5Section').classList.remove('locked');
+                document.getElementById('gate5Section').classList.add('unlocked');
+                document.getElementById('gate5Section').innerHTML = `
+                    <p style="color: #0f0;">GATE V - THE POLYALPHABETIC [UNLOCKED]</p>
+                    <div class="cipher">
+                        <p>ENCRYPTED MESSAGE:</p>
+                        <p>LXFOPVEFRNHR AWHQPVFK MW WIKP QLMVI KIZG</p>
+                        <p style="margin-top: 15px;">KEY HIDDEN IN ASCII ART:</p>
+                        <pre style="font-size: 10px; line-height: 10px;">
+ ████  ███  ████  ███  █    ███  ███ 
+ █  █ █  █   █   █  █ █    █    █  █
+ ████ ████   █   ████ █    ███  ███ 
+ █  █ █  █   █   █  █ █    █    █  █
+ ████ █  █   █   █  █ ███  ███  █  █
+                        </pre>
+                        <p style="margin-top: 10px; font-size: 11px;">The word hidden above unlocks all.</p>
+                    </div>
+                    <div class="clue">
+                        <p>Vigenère cipher: Each letter uses a different Caesar shift.</p>
+                        <p>The ASCII art spells "BUTTERFLY" - use this as the key.</p>
+                        <p>Answer with the decoded phrase or a key word from it.</p>
+                    </div>
+                `;
+            }
+            else if (currentGate === 5) {
+                responseDiv.innerHTML = `
+                    <p style="color: #0f0;">► GATE V OPENED - POLYALPHABETIC MASTERED</p>
+                    <p style="margin-top: 15px;">The key was hidden in plain sight.</p>
+                `;
+                
+                document.getElementById('gate6Section').classList.remove('locked');
+                document.getElementById('gate6Section').classList.add('unlocked');
+                document.getElementById('gate6Section').innerHTML = `
+                    <p style="color: #0f0;">GATE VI - BINARY TRUTH [UNLOCKED]</p>
+                    <div class="cipher">
+                        <p>MACHINE LANGUAGE:</p>
+                        <p style="font-size: 11px; word-break: break-all;">
+                        01010100 01101000 01100101 00100000 01110000 01100001 01110100 01101000 00100000 
+                        01101001 01110011 00100000 01101001 01101110 00100000 01110100 01101000 01100101 
+                        00100000 01100011 01101111 01100100 01100101
+                        </p>
+                        <p style="margin-top: 15px;">Below the surface, count the ones: Sum of all 1s = ?</p>
+                        <p>Answer format: [DECODED_TEXT]-[SUM]</p>
+                    </div>
+                    <div class="clue">
+                        <p>Binary to ASCII: Each 8-bit group represents one character.</p>
+                        <p>Count every "1" in the entire binary string.</p>
+                        <p>Combine: decodedmessage-number (no spaces, lowercase)</p>
+                    </div>
+                `;
+            }
+            else if (currentGate === 6) {
+                responseDiv.innerHTML = `
+                    <p style="color: #0f0;">► GATE VI OPENED - BINARY DECODED</p>
+                    <p style="margin-top: 15px;">Machine language reveals its secrets. Layer 3 begins.</p>
+                `;
+                
+                const layer3Badge = document.createElement('div');
+                layer3Badge.className = 'layer-badge';
+                layer3Badge.innerHTML = '◬ LAYER 3: MULTIMEDIA MYSTERIES ◬';
+                layer3Badge.style.animation = 'fadeIn 1s';
+                document.querySelector('.container').insertBefore(layer3Badge, document.getElementById('gate7Section'));
+                
+                document.getElementById('gate7Section').classList.remove('locked');
+                document.getElementById('gate7Section').classList.add('unlocked');
+                document.getElementById('gate7Section').innerHTML = `
+                    <p style="color: #0f0;">GATE VII - PRIME NUMBERS [UNLOCKED]</p>
+                    <div class="cipher">
+                        <p>RSA CHALLENGE (Educational):</p>
+                        <p>PUBLIC KEY: n = 3233, e = 17</p>
+                        <p>ENCRYPTED: 2201 2332 0148</p>
+                        <p style="margin-top: 15px; font-size: 12px;">
+                        Find primes p and q where n = p × q<br>
+                        Calculate φ(n) = (p-1)(q-1)<br>
+                        Find d where e × d ≡ 1 (mod φ(n))<br>
+                        Decrypt: m = c^d mod n
+                        </p>
+                    </div>
+                    <div class="clue">
+                        <p>Hint: n = 61 × 53</p>
+                        <p>The decrypted message is a three-letter word.</p>
+                        <p>Answer with the decoded word.</p>
+                    </div>
+                `;
+            }
+            else if (currentGate === 7) {
+                responseDiv.innerHTML = `
+                    <p style="color: #0f0;">► GATE VII OPENED - CRYPTOGRAPHY MASTERED</p>
+                    <p style="margin-top: 15px;">Prime numbers unlock the universe.</p>
+                `;
+                
+                document.getElementById('gate8Section').classList.remove('locked');
+                document.getElementById('gate8Section').classList.add('unlocked');
+                const stegoCanvas = generateSteganographyCanvas();
+                document.getElementById('gate8Section').innerHTML = `
+                    <p style="color: #0f0;">GATE VIII - STEGANOGRAPHY [UNLOCKED]</p>
+                    <p style="margin-top: 15px;">What you see is not what you get.</p>
+                    <div class="clue">
+                        <p>Hidden message in the image below using LSB (Least Significant Bit).</p>
+                        <p>The pixel values contain a word related to butterflies.</p>
+                        <p>Hint: Look for patterns in the darkness. A genus of blue butterflies.</p>
+                    </div>
+                `;
+                document.getElementById('gate8Section').appendChild(stegoCanvas);
+                const pixelInfo = document.createElement('div');
+                pixelInfo.className = 'pixel-inspector';
+                pixelInfo.innerHTML = '<p>HINT: The answer is a genus of butterfly known for brilliant blue wings: MORPHO</p>';
+                document.getElementById('gate8Section').appendChild(pixelInfo);
+            }
+            else if (currentGate === 8) {
+                responseDiv.innerHTML = `
+                    <p style="color: #0f0;">► GATE VIII OPENED - HIDDEN REVEALED</p>
+                    <p style="margin-top: 15px;">Steganography mastered. The Morpho butterfly appears.</p>
+                `;
+                
+                document.getElementById('gate9Section').classList.remove('locked');
+                document.getElementById('gate9Section').classList.add('unlocked');
+                document.getElementById('gate9Section').innerHTML = `
+                    <p style="color: #0f0;">GATE IX - AUDIO SPECTRUM [UNLOCKED]</p>
+                    <div class="cipher">
+                        <p>Listen beyond the noise...</p>
+                        <p style="margin-top: 15px; font-size: 12px;">
+                        In spectrograms, images can be hidden in sound frequencies.<br>
+                        The answer lies in the wings of transformation.
+                        </p>
+                    </div>
+                    <div class="clue">
+                        <p>Spectrogram analysis would reveal: "BUTTERFLY"</p>
+                        <p>For this prototype, the answer is the creature itself.</p>
+                        <p>What transforms from caterpillar to winged beauty?</p>
+                    </div>
+                `;
+            }
+            else if (currentGate === 9) {
+                responseDiv.innerHTML = `
+                    <p style="color: #0f0;">► GATE IX OPENED - SOUND DECODED</p>
+                    <p style="margin-top: 15px;">The frequency reveals truth. One gate remains.</p>
+                `;
+                
+                document.getElementById('gate10Section').classList.remove('locked');
+                document.getElementById('gate10Section').classList.add('unlocked');
+                document.getElementById('gate10Section').innerHTML = `
+                    <p style="color: #0f0;">GATE X - FINAL METAMORPHOSIS [UNLOCKED]</p>
+                    <div class="cipher">
+                        <p>MULTI-LAYER ENCRYPTION:</p>
+                        <p style="font-size: 11px;">TFKEEHTYBRTFLUE</p>
+                        <p style="margin-top: 15px;">CLUES FROM YOUR JOURNEY:</p>
+                        <p style="font-size: 12px;">
+                        • Gate I taught you: BUTTERFLY<br>
+                        • Gate VIII revealed: MORPHO<br>
+                        • Gate IX whispered: transformation<br>
+                        • The final answer combines seeking with transformation
+                        </p>
+                    </div>
+                    <div class="clue">
+                        <p>This uses columnar transposition. Key: "BUTTERFLY" (9 letters)</p>
+                        <p>Rearrange the letters: SEEKTHEBUTTERFLY or METAMORPHOSIS</p>
+                        <p>Enter either complete answer to achieve enlightenment.</p>
+                    </div>
+                `;
+            }
+            else if (currentGate === 10) {
+                responseDiv.innerHTML = `
+                    <p style="color: #0f0; font-size: 20px;">► 🦋 FINAL GATE OPENED 🦋</p>
+                    <p style="margin-top: 20px; font-size: 16px;">
+                        All gates unlocked. Metamorphosis complete.<br>
+                        You have achieved enlightenment.
+                    </p>
+                `;
+                
+                setTimeout(() => {
+                    document.getElementById('finalSection').classList.remove('hidden');
+                    document.getElementById('finalSection').scrollIntoView({ behavior: 'smooth' });
+                    setTimeout(drawButterflyFractal, 500);
+                    
+                    // Create multiple butterflies
+                    for (let i = 0; i < 20; i++) {
+                        setTimeout(createButterfly, i * 200);
+                    }
+                }, 1000);
+            }
+            
+            document.getElementById('answerInput').value = '';
+        }
+
+        document.getElementById('answerInput').addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') {
+                checkAnswer();
+            }
+        });
+
+        // Background particle effect
+        setInterval(() => {
+            if (Math.random() > 0.95) {
+                const particle = document.createElement('div');
+                particle.style.position = 'fixed';
+                particle.style.left = Math.random() * window.innerWidth + 'px';
+                particle.style.top = Math.random() * window.innerHeight + 'px';
+                particle.style.color = '#0f0';
+                particle.style.fontSize = '10px';
+                particle.style.pointerEvents = 'none';
+                particle.style.opacity = '0.5';
+                particle.style.zIndex = '500';
+                particle.textContent = Math.random() > 0.5 ? '1' : '0';
+                document.body.appendChild(particle);
+                setTimeout(() => particle.remove(), 1000);
+            }
+        }, 100);
+
+        // Initialize: Move input to first gate position
+        window.addEventListener('DOMContentLoaded', () => {
+            moveInputToCurrentGate();
+        });
+    </script>
+</body>
+</html>
